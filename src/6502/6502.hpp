@@ -430,10 +430,10 @@ inline auto push_word(CPU &cpu, Address value) -> void {
 [[nodiscard]] inline auto
 resolve_operand_from_address(CPU &cpu, Address address) -> AddrResult {
     if (instruction_uses_memory_value(cpu.instr.type)) {
-        return {AddrResultType::complete_value, .value = cpu.mem[address]};
+        return {.type = AddrResultType::complete_value, .value = cpu.mem[address]};
     }
     if (instruction_uses_memory_address(cpu.instr.type)) {
-        return {AddrResultType::complete_address, .addr = address};
+        return {.type = AddrResultType::complete_address, .addr = address};
     }
     assert(false);
     return {AddrResultType::complete};
@@ -972,7 +972,7 @@ inline auto addr_mode(CPU &cpu) -> AddrResult {
     case AddressingMode::implied:
         return {AddrResultType::complete};
     case AddressingMode::immediate:
-        return {AddrResultType::complete_value, .value = fetch(cpu)};
+        return {.type = AddrResultType::complete_value, .value = fetch(cpu)};
     case AddressingMode::zero_page: {
         Address addr = static_cast<Address>(fetch(cpu));
         cpu.temporary_address_register = addr;
@@ -1047,7 +1047,7 @@ inline auto addr_mode(CPU &cpu) -> AddrResult {
         Address addr = static_cast<Address>((static_cast<Address>(read(cpu, high_ptr)) << 8) |
                                             static_cast<Address>(read(cpu, ptr)));
         cpu.temporary_address_register = addr;
-        return {AddrResultType::complete_address, .addr = addr};
+        return {.type = AddrResultType::complete_address, .addr = addr};
     }
 }
 }
