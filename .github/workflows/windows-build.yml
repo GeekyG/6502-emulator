@@ -1,0 +1,53 @@
+name: Windows build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-python
+            git
+
+      - name: Generate beep sound
+        run: python util/generate_beep.py --output assets/sound/beep.wav
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DWARNINGS_AS_ERRORS=OFF
+          -DCMAKE_EXE_LINKER_FLAGS="-static"
+          -DCMAKE_SHARED_LINKER_FLAGS="-static-libgcc"
+
+      - name: Build
+        run: cmake --build build --target main --parallel
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp build/main.exe dist/6502-emulator.exe
+          find build -name 'SDL2*.dll' -exec cp {} dist/ \;
+          cp -r assets dist/
+          cp README.md LICENSE dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 6502-emulator-windows
+          path: dist/

@@ -11,6 +11,7 @@ set(CMAKE_BUILD_TYPE Debug)
 set(CMAKE_CXX_FLAGS_DEBUG "-O0 -g")
 
 option(ENABLE_PCH "Enable precompiled headers for C++ targets" ON)
+option(WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 set(PROJECT_PCH_HEADER "${CMAKE_SOURCE_DIR}/src/pch.hpp")
 
 function(enable_project_pch target_name)
@@ -99,7 +100,7 @@ target_include_directories(main SYSTEM PRIVATE ${SDL2_INCLUDE_DIRS})
 
 # 4) Your strict warnings for *your* code only
 target_compile_options(main PRIVATE
-    -Wall -Wextra -Wpedantic -Werror
+    -Wall -Wextra -Wpedantic $<$<BOOL:${WARNINGS_AS_ERRORS}>:-Werror>
     -Wshadow -Wnon-virtual-dtor
     -Wold-style-cast -Wcast-align
     -Wconversion -Wsign-conversion
@@ -184,7 +185,7 @@ target_include_directories(cpu_tests PRIVATE
     ${CMAKE_SOURCE_DIR}
 )
 target_compile_options(cpu_tests PRIVATE
-    -Wall -Wextra -Wpedantic -Werror
+    -Wall -Wextra -Wpedantic $<$<BOOL:${WARNINGS_AS_ERRORS}>:-Werror>
     -Wshadow -Wnon-virtual-dtor
     -Wold-style-cast -Wcast-align
     -Wconversion -Wsign-conversion
